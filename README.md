@@ -123,3 +123,21 @@ classDiagram
     IDisposable <|-- IRenderer
     Shader ..|> IDisposable
     Framebuffer ..|> IDisposable
+```
+
+## 📊 Flowchart
+```mermaid
+flowchart TD
+    Start([Main: Start Application]) --> Init["OnLoad() → _renderer.Init()\n(Compile shaders, create FBO, VAO/VBO)"]
+    Init --> Join((" "))
+    Join --> Loop{"Is window open?"}
+
+    Loop -- No --> Unload["OnUnload() → _renderer.Dispose()\n(Release GPU resources)"]
+    Unload --> End([End Program])
+
+    Loop -- Yes --> Update["OnUpdateFrame()\n(Update rotation angle)"]
+    Update --> Render["OnRenderFrame()\n(Calculate Model, View, Projection matrices)"]
+    Render --> Pass1["Pass 1: BeginFrame() + DrawCube()\n(Render 3D cube to Framebuffer texture)"]
+    Pass1 --> Pass2["Pass 2: EndFrame()\n(Switch to screen, draw Quad + Vignette shader)"]
+    Pass2 --> Swap["SwapBuffers()\n(Display final frame on screen)"]
+    Swap --> Join
